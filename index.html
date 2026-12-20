@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サブスク棚卸し｜サブスクの年間コストを無料で計算できるツール</title>
+<meta name="description" content="動画・音楽・アプリなどのサブスクリプションを登録するだけで、月額・年額の合計とカテゴリ別の内訳を無料で計算。登録不要、データはブラウザ内にだけ保存され外部に送信されません。">
+<link rel="canonical" href="https://nebourocket.github.io/subscription-audit/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="サブスク棚卸し｜サブスクの年間コストを無料で計算">
+<meta property="og:description" content="サブスクを登録するだけで月額・年額の合計がわかる無料ツール。登録不要・データは端末内だけに保存。">
+<meta property="og:url" content="https://nebourocket.github.io/subscription-audit/">
+<meta property="og:image" content="https://nebourocket.github.io/subscription-audit/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="サブスク棚卸し｜サブスクの年間コストを無料で計算">
+<meta name="twitter:description" content="サブスクを登録するだけで月額・年額の合計がわかる無料ツール。登録不要・データは端末内だけに保存。">
+<meta name="twitter:image" content="https://nebourocket.github.io/subscription-audit/og.svg">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"サブスク棚卸し","url":"https://nebourocket.github.io/subscription-audit/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"サブスクリプションの月額・年額合計とカテゴリ別内訳を無料で計算できるツール。データはブラウザ内にだけ保存されます。"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"サブスクの年間コストはどう計算しますか？","acceptedAnswer":{"@type":"Answer","text":"月額プランは月額×12、年額プランは年額そのまま、週額プランは週額×52で年額に換算して合計します。"}},
+{"@type":"Question","name":"登録や料金は必要ですか？","acceptedAnswer":{"@type":"Answer","text":"登録は不要で、5件までの登録と合計計算は無料です。無制限登録やCSV出力などは買い切り500円のPro版で解放されます。"}},
+{"@type":"Question","name":"入力したデータはどこに保存されますか？","acceptedAnswer":{"@type":"Answer","text":"データはこの端末のブラウザ内（localStorage）にだけ保存され、外部に送信されません。JSONファイルへのエクスポートと読み込みもできます。"}},
+{"@type":"Question","name":"サブスクを見直す目安はありますか？","acceptedAnswer":{"@type":"Answer","text":"まず年額に換算して大きい順に並べ、直近1か月使っていないものを解約候補にすると見直しやすくなります。"}}
+]}
+</script>
+<style>
+:root{--bg:#f7f4ec;--card:#fffdf7;--ink:#22303a;--muted:#5d6b74;--accent:#0e7c86;--accent2:#e4572e;--line:#e3dcc9;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{padding:2.2rem 1rem 1rem;text-align:center}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:.2rem 0}
+.lead{color:var(--muted);max-width:42rem;margin:0 auto}
+main{max-width:56rem;margin:0 auto;padding:0 1rem 3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;margin:1rem 0;box-shadow:0 2px 10px rgba(34,48,58,.05)}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;text-align:center}
+.totals .num{font-size:1.7rem;font-weight:800;color:var(--accent)}
+.totals .lbl{color:var(--muted);font-size:.85rem}
+form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:.6rem}
+@media(max-width:640px){form{grid-template-columns:1fr 1fr}}
+input,select,button{font:inherit;padding:.65rem .8rem;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button{background:var(--accent);color:#fff;border:none;cursor:pointer;font-weight:700}
+button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button.danger{background:#fff;color:var(--accent2);border:1px solid var(--accent2);padding:.35rem .7rem}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.55rem .4rem;border-bottom:1px solid var(--line);text-align:left}
+td.r,th.r{text-align:right}
+.bar{height:14px;background:#eee5d2;border-radius:7px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.catrow{display:grid;grid-template-columns:7rem 1fr 7rem;gap:.6rem;align-items:center;margin:.4rem 0}
+.notice{background:#eef6f6;border:1px solid #cfe6e6;border-radius:12px;padding:.8rem 1rem;font-size:.92rem}
+.pro{border:2px solid var(--accent2)}
+.locked{opacity:.75}
+small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:2rem 1rem;font-size:.9rem}
+a{color:var(--accent)}
+h2{margin-top:2rem}
+</style>
+</head>
+<body>
+<header>
+<p><small>無料・登録不要・データは端末内だけ</small></p>
+<h1>サブスク棚卸し</h1>
+<p class="lead">動画・音楽・アプリ・クラウド……気づけば増えているサブスクリプションを登録するだけで、<strong>月額・年額の合計</strong>とカテゴリ別の内訳がわかります。「サブスク、年間でいくら払ってるんだろう？」を1分で見える化する無料ツールです。</p>
+</header>
+<main>
+<section class="card" aria-label="合計">
+<div class="totals">
+<div><div class="num" id="totalMonthly">¥0</div><div class="lbl">月額換算の合計</div></div>
+<div><div class="num" id="totalYearly">¥0</div><div class="lbl">年額換算の合計</div></div>
+<div><div class="num" id="totalCount">0件</div><div class="lbl">登録中のサブスク</div></div>
+<div><div class="num" id="totalDaily">¥0</div><div class="lbl">1日あたり</div></div>
+</div>
+</section>
+
+<section class="card" aria-label="サブスクを追加">
+<h2 style="margin-top:0">サブスクを追加</h2>
+<form id="addForm">
+<input id="fName" type="text" placeholder="名前（例：動画配信A）" maxlength="60" required aria-label="名前">
+<input id="fPrice" type="number" placeholder="料金（円）" min="0" max="10000000" step="1" required aria-label="料金">
+<select id="fCycle" aria-label="支払い周期">
+<option value="month">月額</option><option value="year">年額</option><option value="week">週額</option>
+</select>
+<select id="fCategory" aria-label="カテゴリ">
+<option>動画</option><option>音楽</option><option>アプリ・ソフト</option><option>クラウド・通信</option><option>本・学習</option><option>ゲーム</option><option>その他</option>
+</select>
+<button type="submit">追加する</button>
+</form>
+<p><small id="limitNote">無料版は5件まで登録できます。</small></p>
+</section>
+
+<section class="card" aria-label="一覧">
+<h2 style="margin-top:0">登録一覧（年額の大きい順）</h2>
+<div id="listWrap"><p><small>まだ登録がありません。上のフォームから追加してみてください。</small></p></div>
+<h3>カテゴリ別の内訳（年額）</h3>
+<div id="catWrap"><p><small>登録すると内訳が表示されます。</small></p></div>
+<p>
+<button class="secondary" id="exportBtn" type="button">JSONでエクスポート</button>
+<label class="secondary" style="display:inline-block;padding:.65rem .8rem;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;cursor:pointer">JSONを読み込む<input id="importFile" type="file" accept="application/json" hidden></label>
+<button class="secondary" id="csvBtn" type="button">CSV出力（Pro）</button>
+</p>
+</section>
+
+<section class="card pro" aria-label="Pro版">
+<h2 style="margin-top:0">Pro版（買い切り500円）</h2>
+<ul>
+<li>登録件数が無制限（無料版は5件まで）</li>
+<li>CSV出力で家計簿・表計算ソフトへ取り込み</li>
+<li>更新日を登録して「次の更新」順に表示</li>
+<li>解約シミュレーション（外すと年いくら浮くか）</li>
+</ul>
+<p><a href="https://buy.stripe.com/4gM9AMgpqbgb9l60NiaR202" target="_blank" rel="noopener" style="display:inline-block;padding:.8rem 1.4rem;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none">Pro版を購入する（500円・買い切り）</a></p>
+<p class="locked">購入後、ライセンスキーをお送りします。届いたキーを下の欄に入力すると、この端末でPro機能が解放されます。キーが届かない場合は、購入時のメールアドレスからnoteのメッセージ等でご連絡ください。</p>
+<p>
+<input id="licenseInput" type="text" placeholder="ライセンスキー" size="32" aria-label="ライセンスキー">
+<button id="licenseBtn" type="button">キーを確認</button>
+<span id="licenseMsg" role="status"></span>
+</p>
+</section>
+
+<article class="card">
+<h2 style="margin-top:0">サブスクの年間コストの計算方法</h2>
+<p>月額プランは「月額×12」、年額プランはそのまま、週額プランは「週額×52」で年額に換算します。月額換算は年額÷12です。たとえば月額1,000円の動画配信は年12,000円、年額6,000円のアプリは月500円換算になります。月額だけ見ると小さく感じても、年額に直すと見直しの優先順位がはっきりします。</p>
+<h2>見直しの進め方</h2>
+<ol>
+<li>思いつくサブスクを全部登録する（スマホの定期購入一覧・クレジットカード明細が手がかりになります）。</li>
+<li>年額の大きい順に眺め、直近1か月使っていないものを解約候補にする。</li>
+<li>同じカテゴリに複数あるもの（動画配信が3つ、など）は1つに絞れないか考える。</li>
+<li>年額プランへの切り替えで安くなるものは、使い続ける前提で切り替える。</li>
+</ol>
+<h2>よくある質問</h2>
+<h3>サブスクの年間コストはどう計算しますか？</h3>
+<p>月額プランは月額×12、年額プランは年額そのまま、週額プランは週額×52で年額に換算して合計します。</p>
+<h3>登録や料金は必要ですか？</h3>
+<p>登録は不要で、5件までの登録と合計計算は無料です。無制限登録やCSV出力などは買い切り500円のPro版で解放されます。</p>
+<h3>入力したデータはどこに保存されますか？</h3>
+<p>データはこの端末のブラウザ内（localStorage）にだけ保存され、外部に送信されません。JSONファイルへのエクスポートと読み込みもできます。</p>
+<h3>サブスクを見直す目安はありますか？</h3>
+<p>まず年額に換算して大きい順に並べ、直近1か月使っていないものを解約候補にすると見直しやすくなります。</p>
+</article>
+
+<p class="notice">プライバシー：データはこの端末のブラウザ内にだけ保存され、外部に送信されません。アカウント登録も解析タグもありません。機種変更のときはJSONエクスポート／読み込みで移行できます。</p>
+
+<nav class="card" aria-label="ほかのツール">
+<h2 style="margin-top:0">ほかの無料ツール・読みもの</h2>
+<ul>
+<li><a href="https://nebourocket.github.io/exercise-search/">筋トレ種目サーチ（Exercise Search）</a>：1,781種目を名前・部位・器具で検索</li>
+<li><a href="https://nebourocket.github.io/nebourocket_blog/">ブログ「少なく持って、深く進む」</a></li>
+<li><a href="https://note.com/nebourocket">note（寝坊ロケット）</a></li>
+<li><a href="https://nebourocket.github.io/">プロフィール（寝坊ロケット／nebourocket）</a></li>
+</ul>
+</nav>
+</main>
+<footer>サブスク棚卸し by 寝坊ロケット（nebourocket）</footer>
+<script>
+"use strict";
+var STORAGE_KEY="subscription-audit-v1";
+var LICENSE_KEY="subscription-audit-license";
+var FREE_LIMIT=5;
+var items=[];
+var isPro=false;
+function yearlyOf(it){if(it.cycle==="month")return it.price*12;if(it.cycle==="week")return it.price*52;return it.price;}
+function yen(n){return "¥"+Math.round(n).toLocaleString("ja-JP");}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items));}catch(e){}}
+function load(){
+ try{var raw=localStorage.getItem(STORAGE_KEY);if(raw){var p=JSON.parse(raw);if(Array.isArray(p))items=p.filter(validItem);}}catch(e){}
+}
+function validItem(it){return it&&typeof it.name==="string"&&typeof it.price==="number"&&isFinite(it.price)&&it.price>=0&&["month","year","week"].indexOf(it.cycle)>=0&&typeof it.category==="string";}
+function cycleLabel(c){return c==="month"?"月額":c==="week"?"週額":"年額";}
+function render(){
+ var sorted=items.slice().sort(function(a,b){return yearlyOf(b)-yearlyOf(a);});
+ var yearly=items.reduce(function(s,it){return s+yearlyOf(it);},0);
+ document.getElementById("totalMonthly").textContent=yen(yearly/12);
+ document.getElementById("totalYearly").textContent=yen(yearly);
+ document.getElementById("totalCount").textContent=items.length+"件";
+ document.getElementById("totalDaily").textContent=yen(yearly/365);
+ document.getElementById("limitNote").textContent=isPro?"Pro版：登録は無制限です。":"無料版は5件まで登録できます（現在"+items.length+"件）。";
+ var wrap=document.getElementById("listWrap");
+ wrap.textContent="";
+ if(!sorted.length){var p=document.createElement("p");var sm=document.createElement("small");sm.textContent="まだ登録がありません。上のフォームから追加してみてください。";p.appendChild(sm);wrap.appendChild(p);}
+ else{
+  var table=document.createElement("table");
+  var thead=document.createElement("thead");var htr=document.createElement("tr");
+  ["名前","カテゴリ","料金","年額換算",""].forEach(function(t,i){var th=document.createElement("th");th.textContent=t;if(i===2||i===3)th.className="r";htr.appendChild(th);});
+  thead.appendChild(htr);table.appendChild(thead);
+  var tbody=document.createElement("tbody");
+  sorted.forEach(function(it){
+   var tr=document.createElement("tr");
+   [it.name,it.category].forEach(function(t){var td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
+   var td1=document.createElement("td");td1.className="r";td1.textContent=cycleLabel(it.cycle)+" "+yen(it.price);tr.appendChild(td1);
+   var td2=document.createElement("td");td2.className="r";td2.textContent=yen(yearlyOf(it));tr.appendChild(td2);
+   var td3=document.createElement("td");
+   var btn=document.createElement("button");btn.type="button";btn.className="danger";btn.textContent="削除";
+   btn.addEventListener("click",function(){items=items.filter(function(x){return x!==it;});save();render();});
+   td3.appendChild(btn);tr.appendChild(td3);tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);wrap.appendChild(table);
+ }
+ var cats={};
+ items.forEach(function(it){cats[it.category]=(cats[it.category]||0)+yearlyOf(it);});
+ var catWrap=document.getElementById("catWrap");catWrap.textContent="";
+ var names=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];});
+ if(!names.length){var p2=document.createElement("p");var sm2=document.createElement("small");sm2.textContent="登録すると内訳が表示されます。";p2.appendChild(sm2);catWrap.appendChild(p2);}
+ names.forEach(function(name){
+  var row=document.createElement("div");row.className="catrow";
+  var a=document.createElement("span");a.textContent=name;row.appendChild(a);
+  var bar=document.createElement("div");bar.className="bar";var fill=document.createElement("i");
+  fill.style.width=(yearly?Math.round(cats[name]/yearly*100):0)+"%";bar.appendChild(fill);row.appendChild(bar);
+  var b=document.createElement("span");b.textContent=yen(cats[name]);b.style.textAlign="right";row.appendChild(b);
+  catWrap.appendChild(row);
+ });
+}
+document.getElementById("addForm").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ if(!isPro&&items.length>=FREE_LIMIT){alert("無料版は5件までです。Pro版（買い切り500円）で無制限になります。");return;}
+ var name=document.getElementById("fName").value.trim().slice(0,60);
+ var price=Number(document.getElementById("fPrice").value);
+ if(!name||!isFinite(price)||price<0)return;
+ items.push({name:name,price:price,cycle:document.getElementById("fCycle").value,category:document.getElementById("fCategory").value});
+ save();render();ev.target.reset();
+});
+function download(filename,text,type){
+ var blob=new Blob([text],{type:type});var url=URL.createObjectURL(blob);
+ var a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+document.getElementById("exportBtn").addEventListener("click",function(){
+ download("subscription-audit.json",JSON.stringify(items,null,2),"application/json");
+});
+document.getElementById("importFile").addEventListener("change",function(ev){
+ var file=ev.target.files[0];if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{var p=JSON.parse(String(reader.result));if(!Array.isArray(p))throw new Error("bad");
+   items=p.filter(validItem).map(function(it){return{name:String(it.name).slice(0,60),price:it.price,cycle:it.cycle,category:String(it.category).slice(0,30)};});
+   save();render();alert(items.length+"件を読み込みました。");
+  }catch(e){alert("読み込めませんでした。JSONファイルを確認してください。");}
+ };
+ reader.readAsText(file);ev.target.value="";
+});
+document.getElementById("csvBtn").addEventListener("click",function(){
+ if(!isPro){alert("CSV出力はPro版の機能です。下のPro版欄から購入できます。");return;}
+ var rows=[["名前","カテゴリ","周期","料金","年額換算"]];
+ items.forEach(function(it){rows.push([it.name,it.category,cycleLabel(it.cycle),it.price,yearlyOf(it)]);});
+ var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
+ download("subscription-audit.csv","﻿"+csv,"text/csv");
+});
+/* License key verification (browser-only, signed keys like PFC Pro).
+   Format: SA.<base64url payload>.<base64url ECDSA P-256 signature>
+   Set LICENSE_PUBLIC_KEY_JWK to the public key when the Stripe payment
+   link is approved and key issuance starts. Until then no key verifies,
+   so Pro cannot be unlocked before sales begin. */
+var LICENSE_PUBLIC_KEY_JWK={"kty":"EC","x":"oOWPsdzDrOL5je76tfL-PICbpx-NZu8YMzpJ5rw31Jw","y":"ZtiGNdKpZk5Cb5DX8EJ1YxMQ3mEM0gIz6ybD_vMNYAM","crv":"P-256"};
+function b64urlToBytes(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var bin=atob(t);var out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+function verifyLicense(key){
+ return new Promise(function(resolve){
+  if(!LICENSE_PUBLIC_KEY_JWK||!window.crypto||!crypto.subtle){resolve(false);return;}
+  var parts=String(key).trim().split(".");
+  if(parts.length!==3||parts[0]!=="SA"){resolve(false);return;}
+  var payload,sig;
+  try{payload=b64urlToBytes(parts[1]);sig=b64urlToBytes(parts[2]);}catch(e){resolve(false);return;}
+  crypto.subtle.importKey("jwk",LICENSE_PUBLIC_KEY_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"])
+   .then(function(pub){return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pub,sig,payload);})
+   .then(function(ok){
+     if(!ok){resolve(false);return;}
+     try{var data=JSON.parse(new TextDecoder().decode(payload));resolve(data&&data.app==="subscription-audit"&&data.plan==="pro");}
+     catch(e){resolve(false);}
+   }).catch(function(){resolve(false);});
+ });
+}
+document.getElementById("licenseBtn").addEventListener("click",function(){
+ var key=document.getElementById("licenseInput").value;
+ var msg=document.getElementById("licenseMsg");
+ 
+ verifyLicense(key).then(function(ok){
+  if(ok){isPro=true;try{localStorage.setItem(LICENSE_KEY,key.trim());}catch(e){}msg.textContent="Pro版が有効になりました。";render();}
+  else{msg.textContent="キーが確認できませんでした。";}
+ });
+});
+load();render();
+try{verifyLicense(localStorage.getItem(LICENSE_KEY)||"").then(function(ok){if(ok){isPro=true;render();document.getElementById("licenseMsg").textContent="Pro版が有効です。";}});}catch(e){}
+</script>
+</body>
+</html>

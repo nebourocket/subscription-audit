@@ -2,7 +2,7 @@
 
 動画・音楽・アプリ・クラウドなどのサブスクリプションを登録するだけで、月額・年額の合計とカテゴリ別の内訳がわかる無料Webアプリです。
 
-- 公開URL: https://nebourocket.github.io/subscription-audit/
+- 公開URL: https://nebourocket.is-a.dev/subscription-audit/
 - 作者: 寝坊ロケット（nebourocket）
 
 ## 使い方
